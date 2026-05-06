@@ -1,0 +1,46 @@
+name: Deploy
+on:
+  push:
+    branches: [ "main" ]
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5.0.0
+      - name: Deploy to VPS
+        uses: appleboy/ssh-action@v1.2.2
+        with:
+          host: ${{ secrets.VPS_HOST }}
+          username: ${{ secrets.VPS_USER }}
+          password: ${{ secrets.VPS_PASSWORD }}
+          script: |
+            if [ ! -d "/home/admin_vps/bradesco_insurance/.git" ]; then
+              git clone git@github.com:artur-devallus/bradesco-insurance.git /home/admin_vps/bradesco_insurance
+              cd /home/admin_vps/bradesco_insurance
+            else
+              cd /home/admin_vps/bradesco_insurance
+              git reset --hard
+              git pull
+            fi
+            cat > .env << 'EOF'
+
+            DJANGO_SETTINGS_MODULE=bradesco_insurance.settings
+            DJANGO_ALLOWED_HOSTS=177.153.59.156
+            CORS_ALLOWED_ORIGINS=http://177.153.59.156:8001
+            DJANGO_SECRET_KEY='${{ secrets.DJANGO_SECRET_KEY }}'
+            ENCRYPT_KEY=${{ secrets.ENCRYPT_KEY }}
+            DATABASE_HOST=host.docker.internal
+            DATABASE_NAME=bradesco_db
+            DATABASE_USER=bradesco
+            DATABASE_PASSWORD='${{ secrets.DATABASE_PASSWORD }}'
+            REDIS_HOST=redis
+            WEBDRIVER_BASE_PATH=/app/selenium
+            CHROME_BINARY=/usr/local/bin/google-chrome
+            CHROMEDRIVER_PATH=/usr/local/bin/chromedriver
+            SELENIUM_HEADLESS=1
+            SELENIUM_USE_PROXY=0
+            TWO_CAPTCHA_KEY=${{ secrets.TWO_CAPTCHA_KEY }}
+            EOF
+            
+            docker compose build && docker compose up -d

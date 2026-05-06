@@ -1,0 +1,55 @@
+services:
+  web:
+    build:
+      context: .
+      target: web
+    ports:
+      - "8000:8000"
+    env_file:
+      - .env
+    restart: unless-stopped
+    logging:
+      options:
+        max-size: 1m
+        max-file: 3
+    depends_on:
+      - redis
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+
+  celery:
+    build:
+      context: .
+      target: celery
+    env_file:
+      - .env
+    restart: unless-stopped
+    logging:
+      options:
+        max-size: 1m
+        max-file: 3
+    depends_on:
+      - web
+      - redis
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+
+  celery-beat:
+    build:
+      context: .
+      target: celery-beat
+    env_file:
+      - .env
+    restart: unless-stopped
+    logging:
+      options:
+        max-size: 1m
+        max-file: 3
+    depends_on:
+      - redis
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+
+  redis:
+    image: redis:7
+    restart: always

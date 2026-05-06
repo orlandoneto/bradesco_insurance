@@ -1,0 +1,17 @@
+2captcha-python==2.0.1
+celery[redis]==5.5.3
+celery-types==0.23.0
+cryptography==46.0.3
+Django==5.2.7
+django-cors-headers==4.9.0
+django-filter==25.2
+djangorestframework==3.16.1
+djangorestframework_simplejwt==5.5.1
+gunicorn==23.0.0
+httpx==0.28.1
+mysqlclient==2.2.7
+pytz==2025.2
+selenium==4.38.0
+selenium-stealth==1.0.6
+tenacity==9.1.2
+whitenoise==6.11.0
